@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mein Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --surface: #111111;
+      --border: #1f1f1f;
+      --text: #e8e2d9;
+      --muted: #6b6560;
+      --accent: #c8a96e;
+      --accent-dim: rgba(200, 169, 110, 0.12);
+      --tag-bg: #181818;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 17px;
+      line-height: 1.75;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 0 1.8rem;
+      position: relative;
+    }
+    .header-inner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .site-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .site-name span { color: var(--accent); }
+
+    nav { display: flex; gap: 2rem; }
+    nav a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent); }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 6rem 0 5rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -100px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(200,169,110,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.8rem;
+      color: var(--text);
+    }
+    .hero h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+    .hero-sub {
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    /* ── Featured Post ── */
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      padding-top: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .featured-post {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      padding-bottom: 3.5rem;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    @media (max-width: 640px) { .featured-post { grid-template-columns: 1fr; } }
+
+    .featured-image {
+      aspect-ratio: 16/10;
+      background: var(--surface);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .featured-image-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a1612 0%, #0f0e0c 50%, #161208 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .featured-image-inner svg { opacity: 0.25; }
+
+    .post-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .tag {
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 0.15rem 0.6rem;
+      border-radius: 2px;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .featured-post h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .featured-post h2 a { color: inherit; text-decoration: none; transition: color 0.2s; }
+    .featured-post h2 a:hover { color: var(--accent); }
+    .featured-post p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem; }
+
+    .read-more {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-decoration: none;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: gap 0.2s;
+    }
+    .read-more:hover { gap: 0.8rem; }
+    .read-more::after { content: '→'; }
+
+    /* ── Post Grid ── */
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2.5rem;
+      padding-bottom: 5rem;
+    }
+
+    .post-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+    .post-card:hover { border-color: var(--accent); }
+
+    .post-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .post-card h3 a { color: var(--text); text-decoration: none; transition: color 0.2s; }
+    .post-card h3 a:hover { color: var(--accent); }
+    .post-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; flex: 1; }
+
+    /* ── Newsletter ── */
+    .newsletter {
+      margin: 0 0 5rem;
+      padding: 3rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+    .newsletter::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .newsletter h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .newsletter p { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .newsletter-form { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .newsletter-form input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'Lora', serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .newsletter-form input::placeholder { color: var(--muted); }
+    .newsletter-form input:focus { border-color: var(--accent); }
+    .newsletter-form button {
+      background: var(--accent);
+      color: #0b0b0b;
+      border: none;
+      border-radius: 3px;
+      padding: 0.75rem 1.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+    .newsletter-form button:hover { opacity: 0.85; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 0;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer p {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    footer a:hover { color: var(--accent); }
+
+    /* ── Single Post ── */
+    .post-page { display: none; }
+    .post-page.active { display: block; }
+    .main-view { }
+    .main-view.hidden { display: none; }
+
+    .post-header { padding: 5rem 0 3rem; border-bottom: 1px solid var(--border); }
+    .post-header .post-meta { margin-bottom: 1.5rem; }
+    .post-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+    .post-header .lead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.7;
+    }
+    .post-body {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3.5rem 0 5rem;
+    }
+    .post-body h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 2.5rem 0 1rem;
+      letter-spacing: -0.02em;
+    }
+    .post-body p { margin-bottom: 1.5rem; color: var(--text); }
+    .post-body blockquote {
+      border-left: 2px solid var(--accent);
+      padding-left: 1.5rem;
+      margin: 2rem 0;
+      font-style: italic;
+      color: var(--muted);
+    }
+    .back-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      background: none;
+      padding: 2rem 0 0;
+      transition: color 0.2s;
+    }
+    .back-btn::before { content: '←'; }
+    .back-btn:hover { color: var(--accent); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero, .featured-post, .post-card, .newsletter {
+      animation: fadeUp 0.6s ease both;
+    }
+    .post-card:nth-child(2) { animation-delay: 0.08s; }
+    .post-card:nth-child(3) { animation-delay: 0.16s; }
+    .post-card:nth-child(4) { animation-delay: 0.24s; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <a class="site-name" href="#" onclick="showHome()">Seiten<span>.</span>werk</a>
+      <nav>
+        <a href="#" onclick="showHome()">Artikel</a>
+        <a href="#">Über</a>
+        <a href="#">Kontakt</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN VIEW ── -->
+<div class="main-view" id="mainView">
+
+  <section class="hero">
+    <div class="container">
+      <p class="hero-eyebrow">Gedanken & Reflexionen</p>
+      <h1>Ideen, die<br /><em>bleiben.</em></h1>
+      <p class="hero-sub">Ein Blog über Technologie, Denken und das, was zwischen den Zeilen steckt. Klar. Direkt. Ohne Füllmasse.</p>
+    </div>
+  </section>
+
+  <div class="container">
+
+    <p class="section-label">Neuester Beitrag</p>
+
+    <div class="featured-post">
+      <div class="featured-image">
+        <div class="featured-image-inner">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="20" width="60" height="4" rx="2" fill="#c8a96e"/>
+            <rect x="10" y="30" width="45" height="3" rx="1.5" fill="#c8a96e"/>
+            <rect x="10" y="38" width="50" height="3" rx="1.5" fill="#c8a96e"/>
+            <rect x="10" y="46" width="35" height="3" rx="1.5" fill="#c8a96e"/>
+            <rect x="10" y="58" width="20" height="3" rx="1.5" fill="#c8a96e"/>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="post-meta">
+          <span class="tag">Technologie</span>
+          <span>12. März 2026</span>
+          <span>7 min</span>
+        </div>
+        <h2><a href="#" onclick="openPost('featured'); return false;">KI-Assistenten und das Ende der leeren Seite</a></h2>
+        <p>Wenn ein Sprachmodell mir beim Schreiben hilft – schreibe dann noch ich? Eine Betrachtung über Autorschaft, Werkzeug und das, was kreatives Denken wirklich bedeutet.</p>
+        <a class="read-more" href="#" onclick="openPost('featured'); return false;">Weiterlesen</a>
+      </div>
+    </div>
+
+    <p class="section-label">Weitere Artikel</p>
+
+    <div class="post-grid">
+      <div class="post-card">
+        <div class="post-meta"><span class="tag">Denken</span><span>5. März 2026</span></div>
+        <h3><a href="#" onclick="openPost('p2'); return false;">Warum tiefes Lesen eine Form der Meditation ist</a></h3>
+        <p>In einer Welt der Scroll-Kultur hat das langsame, konzentrierte Lesen etwas Subversives. Es ist Widerstand.</p>
+        <a class="read-more" href="#" onclick="openPost('p2'); return false;">Weiterlesen</a>
+      </div>
+      <div class="post-card">
+        <div class="post-meta"><span class="tag">Protokoll</span><span>28. Feb 2026</span></div>
+        <h3><a href="#" onclick="openPost('p3'); return false;">Systeme bauen, die nicht zusammenbrechen</a></h3>
+        <p>Gewohnheiten scheitern nicht an Willenskraft – sie scheitern an schlechtem Design. Über den Unterschied zwischen fragilen und robusten Strukturen.</p>
+        <a class="read-more" href="#" onclick="openPost('p3'); return false;">Weiterlesen</a>
+      </div>
+      <div class="post-card">
+        <div class="post-meta"><span class="tag">Alltag</span><span>20. Feb 2026</span></div>
+        <h3><a href="#" onclick="openPost('p4'); return false;">Das stille Experiment: 30 Tage ohne Algorithmen</a></h3>
+        <p>Was passiert, wenn man aufhört, Empfehlungen zu folgen? Ein Selbstversuch mit überraschenden Ergebnissen.</p>
+        <a class="read-more" href="#" onclick="openPost('p4'); return false;">Weiterlesen</a>
+      </div>
+    </div>
+
+    <div class="newsletter">
+      <h3>Neue Artikel direkt ins Postfach.</h3>
+      <p>Kein Spam. Nur Artikel, wenn sie fertig sind – selten genug, um zu zählen.</p>
+      <div class="newsletter-form">
+        <input type="email" placeholder="deine@email.de" />
+        <button onclick="subscribeNewsletter(this)">Anmelden</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SINGLE POST VIEW ── -->
+<div class="post-page" id="postView">
+  <div class="container">
+    <button class="back-btn" onclick="showHome()">Zurück zur Übersicht</button>
+  </div>
+  <div class="container">
+    <div class="post-header" id="postHeader"></div>
+    <div class="post-body" id="postBody"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <p>© 2026 Seitenwerk — Alle Rechte vorbehalten</p>
+      <p>Gebaut mit <a href="#">HTML</a> · Gehostet auf <a href="#">GitHub Pages</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const posts = {
+    featured: {
+      tag: 'Technologie', date: '12. März 2026', readTime: '7 min',
+      title: 'KI-Assistenten und das Ende der leeren Seite',
+      lead: 'Wenn ein Sprachmodell mir beim Schreiben hilft – schreibe dann noch ich? Eine Betrachtung über Autorschaft, Werkzeug und das, was kreatives Denken wirklich bedeutet.',
+      body: `
+        <p>Seit Monaten sitze ich täglich mit einem Sprachmodell zusammen. Ich tippe Fragen, es antwortet. Manchmal überrasche ich mich dabei, wie oft ich seine Formulierungen übernehme – leicht abgewandelt, aber erkennbar. Und dann frage ich mich: Was genau mache ich hier eigentlich?</p>
+        <h2>Das Werkzeug als Spiegel</h2>
+        <p>Jedes Schreibwerkzeug verändert das Denken. Die Schreibmaschine erzwang Linearität. Der PC erlaubte radikales Überarbeiten. Und das Sprachmodell? Es macht das Denken sichtbar – oder besser: es macht das <em>unfertige</em> Denken produktiv.</p>
+        <blockquote>Ein gutes Werkzeug verschwindet. Es wird unsichtbar, weil es sich dem Denken anpasst – nicht umgekehrt.</blockquote>
+        <p>Wenn ich einem KI-System erkläre, worum es bei einem Text geht, muss ich es zuerst selbst verstehen. Das Formulieren der Aufgabe ist oft schon halbe Arbeit. Die Maschine zwingt mich zur Klarheit.</p>
+        <h2>Autorschaft neu denken</h2>
+        <p>Autorschaft war noch nie ein solitärer Akt. Editoren, Lektoren, Gesprächspartner – alle formen den Text mit. Das Sprachmodell ist ein weiterer, besonders ausdauernder Gesprächspartner. Es ermüdet nicht. Es urteilt nicht. Es liefert.</p>
+        <p>Was bleibt bei mir: die Entscheidung. Was behalten, was verwerfen, wohin das Argument führt. Das ist die kreative Leistung. Nicht die Tastatureingabe.</p>
+      `
+    },
+    p2: {
+      tag: 'Denken', date: '5. März 2026', readTime: '5 min',
+      title: 'Warum tiefes Lesen eine Form der Meditation ist',
+      lead: 'In einer Welt der Scroll-Kultur hat das langsame, konzentrierte Lesen etwas Subversives. Es ist Widerstand.',
+      body: `
+        <p>Ich habe aufgehört, Bücher zu "konsumieren". Seit einiger Zeit lese ich langsamer – mit Stift, mit Pausen, manchmal eine Seite mehrfach. Es fühlt sich ineffizient an. Es ist das Gegenteil davon.</p>
+        <h2>Aufmerksamkeit als knappe Ressource</h2>
+        <p>Tiefes Lesen trainiert die Fähigkeit, im Gedanken zu verweilen. Es ist kein passiver Vorgang – es ist kognitiver Sport. Jeder Satz, der wirklich gelesen wird, hinterlässt eine Spur.</p>
+        <blockquote>Wer schnell liest, vergisst schnell. Wer langsam liest, versteht anders.</blockquote>
+        <p>Die Forschung zu "deep reading" zeigt: Langsames Lesen aktiviert Empathie, Vorstellungskraft und kritisches Denken auf eine Art, die kein anderes Medium repliziert.</p>
+        <h2>Widerstand als Praxis</h2>
+        <p>Ein Buch ohne Notifications aufschlagen – das ist heute eine bewusste Entscheidung. Und in dieser Entscheidung liegt etwas: der Wille, der eigenen Aufmerksamkeit selbst zu bestimmen, wohin sie geht.</p>
+      `
+    },
+    p3: {
+      tag: 'Protokoll', date: '28. Feb 2026', readTime: '6 min',
+      title: 'Systeme bauen, die nicht zusammenbrechen',
+      lead: 'Gewohnheiten scheitern nicht an Willenskraft – sie scheitern an schlechtem Design. Über den Unterschied zwischen fragilen und robusten Strukturen.',
+      body: `
+        <p>Die meisten Menschen scheitern nicht, weil sie schwach sind. Sie scheitern, weil ihre Systeme zu viele Angriffspunkte haben. Ein System, das bei der ersten Störung zusammenbricht, ist kein System – es ist eine Hoffnung.</p>
+        <h2>Redundanz statt Disziplin</h2>
+        <p>Robuste Systeme denken Ausfälle ein. Sie haben Fallback-Optionen. Sie funktionieren auch dann, wenn ein Element wegfällt. Das gilt für Infrastruktur. Das gilt genauso für Tagesabläufe.</p>
+        <blockquote>Disziplin ist der Notfallmodus. Gutes Design macht den Notfallmodus selten.</blockquote>
+        <p>Wer sein Training davon abhängig macht, dass er um 6 Uhr aufwacht, hat ein fragiles System. Wer drei mögliche Trainingsfenster einplant, hat ein robustes.</p>
+        <h2>Vereinfachen, nicht optimieren</h2>
+        <p>Komplexe Systeme schleichen sich ein. Jede Woche kommt etwas dazu. Die Wartung steigt, die Energie sinkt. Regelmäßiges Vereinfachen ist keine Niederlage – es ist Systemhygiene.</p>
+      `
+    },
+    p4: {
+      tag: 'Alltag', date: '20. Feb 2026', readTime: '8 min',
+      title: 'Das stille Experiment: 30 Tage ohne Algorithmen',
+      lead: 'Was passiert, wenn man aufhört, Empfehlungen zu folgen? Ein Selbstversuch mit überraschenden Ergebnissen.',
+      body: `
+        <p>Dreißig Tage. Kein YouTube-Autoplay. Keine Instagram-Explore-Page. Keine Spotify-Empfehlungen. Nur Inhalte, die ich aktiv gesucht oder selbst ausgewählt hatte.</p>
+        <h2>Die erste Woche: Stille</h2>
+        <p>Es war unangenehm. Ich merkte, wie viel Zeit ich damit verbracht hatte, durch Empfehlungen zu scrollen – nicht weil ich etwas suchte, sondern weil ich die Stimulation gewohnt war. Die erste Woche fühlte sich an wie ein leichter Entzug.</p>
+        <blockquote>Ein Algorithmus ist kein Feind. Aber er kennt mich nicht – er kennt mein Verhalten.</blockquote>
+        <h2>Was danach kam</h2>
+        <p>Nach zwei Wochen passierte etwas Interessantes: Ich begann, Inhalte wiederzuentdecken. Alte Bücher. Musik, die ich vergessen hatte. Podcasts, nach denen ich aktiv gesucht hatte, weil mir jemand davon erzählt hatte.</p>
+        <p>Die Qualität meiner Inputs stieg. Nicht weil die Algorithmen schlecht sind – sondern weil die eigene Auswahl meine tatsächlichen Interessen abbildet, nicht meine impulsiven.</p>
+      `
+    }
+  };
+
+  function openPost(id) {
+    const post = posts[id];
+    if (!post) return;
+    document.getElementById('mainView').classList.add('hidden');
+    document.getElementById('postView').classList.add('active');
+    document.getElementById('postHeader').innerHTML = `
+      <div class="post-meta"><span class="tag">${post.tag}</span><span>${post.date}</span><span>${post.readTime}</span></div>
+      <h1>${post.title}</h1>
+      <p class="lead">${post.lead}</p>
+    `;
+    document.getElementById('postBody').innerHTML = post.body;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showHome() {
+    document.getElementById('mainView').classList.remove('hidden');
+    document.getElementById('postView').classList.remove('active');
+    document.getElementById('postHeader').innerHTML = '';
+    document.getElementById('postBody').innerHTML = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function subscribeNewsletter(btn) {
+    const input = btn.parentElement.querySelector('input');
+    if (!input.value || !input.value.includes('@')) {
+      input.focus(); return;
+    }
+    btn.textContent = 'Eingetragen ✓';
+    btn.style.background = '#3a7a5a';
+    input.value = '';
+    input.disabled = true;
+    btn.disabled = true;
+  }
+</script>
+
+</body>
+</html>
